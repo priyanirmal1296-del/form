@@ -326,60 +326,6 @@
       z-index: 1;
     }
 
-    /* Subtle Live Status & Controls */
-    .live-controls {
-      position: fixed;
-      bottom: 14px;
-      right: 20px;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.92);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-      animation: pulse 2s infinite;
-    }
-
-    .live-dot.offline {
-      background: #ef4444;
-      animation: none;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    .ctrl-link {
-      color: var(--navy);
-      text-decoration: none;
-      padding-left: 8px;
-      border-left: 1px solid #cbd5e1;
-      cursor: pointer;
-      background: none;
-      border-top: none;
-      border-right: none;
-      border-bottom: none;
-      font: inherit;
-    }
-
-    .ctrl-link:hover {
-      color: var(--gsk-orange);
-    }
   </style>
 </head>
 <body>
@@ -461,22 +407,9 @@
     </svg>
   </div>
 
-  <div class="live-controls">
-    <span class="live-dot" id="liveDot"></span>
-    <span id="liveStatus">LIVE</span>
-    <span id="responseCount" style="color:#64748b;">0 responses</span>
-    <button class="ctrl-link" id="fullscreenBtn" type="button">Fullscreen</button>
-    <a class="ctrl-link" href="/" target="_blank">Form</a>
-    <a class="ctrl-link" href="/admin" target="_blank">Admin</a>
-  </div>
-
   <script>
     const barsArea = document.getElementById('barsArea');
     const overallPctEl = document.getElementById('overallPct');
-    const responseCountEl = document.getElementById('responseCount');
-    const liveDot = document.getElementById('liveDot');
-    const liveStatus = document.getElementById('liveStatus');
-    const fullscreenBtn = document.getElementById('fullscreenBtn');
 
     function renderStats(data) {
       if (!data || !Array.isArray(data.teams)) return;
@@ -524,16 +457,10 @@
       });
 
       overallPctEl.textContent = `${data.overallPercentage.toFixed(1)}%`;
-      responseCountEl.textContent = `${data.totalResponses} / ${data.totalMembers} responses`;
     }
 
     function connectSSE() {
       const evtSource = new EventSource('/api/events');
-
-      evtSource.onopen = () => {
-        liveDot.classList.remove('offline');
-        liveStatus.textContent = 'LIVE';
-      };
 
       evtSource.onmessage = (event) => {
         try {
@@ -543,20 +470,7 @@
           console.error('SSE parse error:', err);
         }
       };
-
-      evtSource.onerror = () => {
-        liveDot.classList.add('offline');
-        liveStatus.textContent = 'RECONNECTING';
-      };
     }
-
-    fullscreenBtn.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    });
 
     // Initial fetch + SSE + polling fallback for serverless environments
     function fetchStats() {

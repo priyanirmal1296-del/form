@@ -1,15 +1,20 @@
 const express = require('express');
 const ExcelJS = require('exceljs');
+const { put, get } = require('@vercel/blob');
 const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const USE_BLOB = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const DATA_DIR = IS_VERCEL ? '/tmp/udaan-data' : path.join(__dirname, 'data');
 const EXCEL_PATH = path.join(DATA_DIR, 'udaan_responses.xlsx');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
+
+const BLOB_EXCEL_KEY = 'udaan/udaan_responses.xlsx';
+const BLOB_CONFIG_KEY = 'udaan/config.json';
 
 const TEAMS = [
   { id: 'General Medicine', label: 'General Medicines', color: '#0072CE' },
@@ -21,22 +26,51 @@ const TEAMS = [
 const DEFAULT_CONFIG = {
   denominators: {
     'General Medicine': 100,
-    'Titanium': 100,
-    'Zeta': 100,
-    'Olympus': 100,
+    Titanium: 100,
+    Zeta: 100,
+    Olympus: 100,
   },
 };
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
+if (!USE_BLOB && !fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-// Load or initialize config
-function loadConfig() {
+async function readBlobBuffer(pathname) {
+  try {
+    const result = await get(pathname, { access: 'private', useCache: false });
+    if (!result || !result.stream) return null;
+    const arrayBuffer = await new Response(result.stream).arrayBuffer();
+    return Buffer.from(arrayBuffer);
+  } catch (err) {
+    if (err && err.name === 'BlobNotFoundError') return null;
+    throw err;
+  }
+}
+
+async function loadConfig() {
+  if (USE_BLOB) {
+    try {
+      const buf = await readBlobBuffer(BLOB_CONFIG_KEY);
+      if (buf) {
+        const parsed = JSON.parse(buf.toString('utf8'));
+        return {
+          denominators: {
+            ...DEFAULT_CONFIG.denominators,
+            ...(parsed.denominators || {}),
+          },
+        };
+      }
+    } catch (err) {
+      console.error('Error reading config from Blob, using defaults:', err.message);
+    }
+    await saveConfig(DEFAULT_CONFIG);
+    return DEFAULT_CONFIG;
+  }
+
   try {
     if (fs.existsSync(CONFIG_PATH)) {
       const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
@@ -51,12 +85,22 @@ function loadConfig() {
   } catch (err) {
     console.error('Error reading config.json, using defaults:', err.message);
   }
-  saveConfig(DEFAULT_CONFIG);
+  await saveConfig(DEFAULT_CONFIG);
   return DEFAULT_CONFIG;
 }
 
-function saveConfig(cfg) {
-  fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2), 'utf8');
+async function saveConfig(cfg) {
+  const json = JSON.stringify(cfg, null, 2);
+  if (USE_BLOB) {
+    await put(BLOB_CONFIG_KEY, json, {
+      access: 'private',
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: 'application/json',
+    });
+    return;
+  }
+  fs.writeFileSync(CONFIG_PATH, json, 'utf8');
 }
 
 // Simple async mutex to serialize Excel reads/writes
@@ -69,13 +113,7 @@ function withExcelLock(fn) {
 
 let isInternalWrite = false;
 
-async function ensureWorkbook() {
-  if (fs.existsSync(EXCEL_PATH)) {
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.readFile(EXCEL_PATH);
-    return workbook;
-  }
-
+function createEmptyWorkbook() {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'GSK Udaan Dashboard';
   workbook.created = new Date();
@@ -111,11 +149,46 @@ async function ensureWorkbook() {
     fgColor: { argb: 'FFF36633' },
   };
 
+  return workbook;
+}
+
+async function ensureWorkbook() {
+  if (USE_BLOB) {
+    const buf = await readBlobBuffer(BLOB_EXCEL_KEY);
+    if (buf) {
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(buf);
+      return workbook;
+    }
+    const workbook = createEmptyWorkbook();
+    await writeWorkbookSafely(workbook);
+    return workbook;
+  }
+
+  if (fs.existsSync(EXCEL_PATH)) {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(EXCEL_PATH);
+    return workbook;
+  }
+
+  const workbook = createEmptyWorkbook();
   await writeWorkbookSafely(workbook);
   return workbook;
 }
 
 async function writeWorkbookSafely(workbook) {
+  if (USE_BLOB) {
+    const arrayBuffer = await workbook.xlsx.writeBuffer();
+    await put(BLOB_EXCEL_KEY, Buffer.from(arrayBuffer), {
+      access: 'private',
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    return;
+  }
+
   isInternalWrite = true;
   try {
     await workbook.xlsx.writeFile(EXCEL_PATH);
@@ -138,7 +211,6 @@ function updateSummarySheet(workbook, responses, config) {
     ];
   }
 
-  // Clear rows after header
   if (summarySheet.rowCount > 1) {
     summarySheet.spliceRows(2, summarySheet.rowCount - 1);
   }
@@ -179,7 +251,7 @@ async function readResponsesFromExcel() {
     const responses = [];
     if (sheet) {
       sheet.eachRow((row, rowNumber) => {
-        if (rowNumber === 1) return; // skip header
+        if (rowNumber === 1) return;
         const team = String(row.getCell(3).value || '').trim();
         if (!team) return;
         responses.push({
@@ -198,7 +270,7 @@ async function readResponsesFromExcel() {
 }
 
 async function computeStats() {
-  const config = loadConfig();
+  const config = await loadConfig();
   const responses = await readResponsesFromExcel();
 
   const teamCounts = {};
@@ -270,6 +342,7 @@ async function computeStats() {
 const sseClients = new Set();
 
 async function broadcastStats() {
+  if (sseClients.size === 0) return;
   try {
     const stats = await computeStats();
     const payload = `data: ${JSON.stringify(stats)}\n\n`;
@@ -293,6 +366,7 @@ app.get('/admin', (req, res) => {
 app.get('/api/stats', async (req, res) => {
   try {
     const stats = await computeStats();
+    res.setHeader('Cache-Control', 'no-store');
     res.json(stats);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -307,7 +381,6 @@ app.get('/api/events', async (req, res) => {
 
   sseClients.add(res);
 
-  // Send initial state immediately
   try {
     const stats = await computeStats();
     res.write(`data: ${JSON.stringify(stats)}\n\n`);
@@ -345,7 +418,7 @@ app.post('/api/submit', async (req, res) => {
 
   try {
     const entry = await withExcelLock(async () => {
-      const config = loadConfig();
+      const config = await loadConfig();
       const workbook = await ensureWorkbook();
       const sheet = workbook.getWorksheet('Responses');
       const id = `UDN-${String(sheet.rowCount).padStart(4, '0')}`;
@@ -388,7 +461,7 @@ app.post('/api/config', async (req, res) => {
     return res.status(400).json({ error: 'Invalid denominators payload.' });
   }
 
-  const config = loadConfig();
+  const config = await loadConfig();
   for (const t of TEAMS) {
     if (denominators[t.id] !== undefined) {
       const val = Number(denominators[t.id]);
@@ -398,7 +471,7 @@ app.post('/api/config', async (req, res) => {
       config.denominators[t.id] = Math.round(val);
     }
   }
-  saveConfig(config);
+  await saveConfig(config);
 
   try {
     await withExcelLock(async () => {
@@ -425,6 +498,20 @@ app.post('/api/config', async (req, res) => {
 
 app.get('/api/export', async (req, res) => {
   try {
+    if (USE_BLOB) {
+      const workbook = await withExcelLock(async () => ensureWorkbook());
+      const arrayBuffer = await workbook.xlsx.writeBuffer();
+      res.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="udaan_responses.xlsx"'
+      );
+      return res.send(Buffer.from(arrayBuffer));
+    }
+
     await withExcelLock(async () => {
       await ensureWorkbook();
     });
@@ -437,11 +524,11 @@ app.get('/api/export', async (req, res) => {
 app.post('/api/reset', async (req, res) => {
   try {
     await withExcelLock(async () => {
-      if (fs.existsSync(EXCEL_PATH)) {
+      if (!USE_BLOB && fs.existsSync(EXCEL_PATH)) {
         fs.unlinkSync(EXCEL_PATH);
       }
-      const config = loadConfig();
-      const workbook = await ensureWorkbook();
+      const config = await loadConfig();
+      const workbook = createEmptyWorkbook();
       updateSummarySheet(workbook, [], config);
       await writeWorkbookSafely(workbook);
     });
@@ -452,9 +539,9 @@ app.post('/api/reset', async (req, res) => {
   }
 });
 
-// Watch Excel file for external edits (e.g., manual edits in Excel)
 let watchTimeout = null;
 function startExcelWatcher() {
+  if (USE_BLOB) return;
   fs.watch(DATA_DIR, (eventType, filename) => {
     if (filename === 'udaan_responses.xlsx' && !isInternalWrite) {
       clearTimeout(watchTimeout);
@@ -466,24 +553,22 @@ function startExcelWatcher() {
   });
 }
 
-const initPromise = withExcelLock(async () => {
-  const config = loadConfig();
-  const workbook = await ensureWorkbook();
-  const sheet = workbook.getWorksheet('Responses');
-  const responses = [];
-  if (sheet) {
-    sheet.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
-      const rowTeam = String(row.getCell(3).value || '').trim();
-      if (rowTeam) responses.push({ team: rowTeam });
-    });
-  }
-  updateSummarySheet(workbook, responses, config);
-  await writeWorkbookSafely(workbook);
-});
-
 if (require.main === module) {
-  initPromise.then(() => {
+  withExcelLock(async () => {
+    const config = await loadConfig();
+    const workbook = await ensureWorkbook();
+    const sheet = workbook.getWorksheet('Responses');
+    const responses = [];
+    if (sheet) {
+      sheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const rowTeam = String(row.getCell(3).value || '').trim();
+        if (rowTeam) responses.push({ team: rowTeam });
+      });
+    }
+    updateSummarySheet(workbook, responses, config);
+    await writeWorkbookSafely(workbook);
+  }).then(() => {
     startExcelWatcher();
     app.listen(PORT, () => {
       console.log(`Udaan Form & Dashboard server running at http://localhost:${PORT}`);

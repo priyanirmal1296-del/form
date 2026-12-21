@@ -521,11 +521,9 @@
       <h2>Thank you for your response!</h2>
       <p>Your feedback has been recorded in the live Excel sheet and the LED dashboard has been updated.</p>
       <div class="ref-badge" id="refBadge">Reference: UDN-0001</div>
-      <p id="autoResetText" style="font-size: 13.5px; font-weight: 600; color: #007a78; margin-bottom: 18px;">
-        Returning to form in <span id="countdownNum">10</span>s...
-      </p>
       <div class="success-actions">
         <button type="button" class="btn-submit" id="anotherBtn">Submit Another Response</button>
+        <a href="/dashboard" class="btn-secondary" target="_blank">View Live LED Dashboard</a>
       </div>
     </div>
   </div>
@@ -538,35 +536,6 @@
     const clearBtn = document.getElementById('clearBtn');
     const anotherBtn = document.getElementById('anotherBtn');
     const refBadge = document.getElementById('refBadge');
-    const countdownNum = document.getElementById('countdownNum');
-    let autoResetTimer = null;
-
-    function resetToNewForm() {
-      if (autoResetTimer) {
-        clearInterval(autoResetTimer);
-        autoResetTimer = null;
-      }
-      form.reset();
-      form.querySelectorAll('.question-card').forEach((c) => c.classList.remove('invalid'));
-      formAlert.style.display = 'none';
-      form.style.display = 'block';
-      successCard.style.display = 'none';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function startAutoResetCountdown() {
-      if (autoResetTimer) clearInterval(autoResetTimer);
-      let secondsLeft = 10;
-      countdownNum.textContent = secondsLeft;
-      autoResetTimer = setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft <= 0) {
-          resetToNewForm();
-        } else {
-          countdownNum.textContent = secondsLeft;
-        }
-      }, 1000);
-    }
 
     const requiredFields = ['team', 'awareness', 'initiativesUsed', 'impact'];
 
@@ -586,7 +555,12 @@
       formAlert.style.display = 'none';
     });
 
-    anotherBtn.addEventListener('click', resetToNewForm);
+    anotherBtn.addEventListener('click', () => {
+      form.reset();
+      form.style.display = 'block';
+      successCard.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -631,7 +605,6 @@
         form.style.display = 'none';
         successCard.style.display = 'block';
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        startAutoResetCountdown();
       } catch (err) {
         formAlert.textContent = err.message;
         formAlert.style.display = 'block';

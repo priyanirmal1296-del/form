@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udaan Simplification Survey | GSK India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gsk-orange: #f36633;
+      --gsk-orange-dark: #d95221;
+      --gsk-orange-soft: #fff3ed;
+      --navy: #0f2c59;
+      --teal: #007a78;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #fff8f4 0%, #f8fafc 260px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--navy);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 44, 89, 0.05);
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--gsk-orange);
+      color: var(--gsk-orange);
+    }
+
+    .header-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 26px 28px;
+      border-top: 6px solid var(--gsk-orange);
+      box-shadow: 0 6px 24px rgba(15, 44, 89, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .udaan-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .udaan-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .udaan-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: -0.5px;
+    }
+
+    .udaan-sub {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: var(--navy);
+      margin-top: 3px;
+    }
+
+    .gsk-logo {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--gsk-orange);
+      letter-spacing: -0.5px;
+    }
+
+    .header-card h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .header-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 44, 89, 0.03);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.invalid {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    .q-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+
+    .q-num {
+      color: var(--gsk-orange);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .required-star {
+      color: #ef4444;
+      margin-left: 3px;
+    }
+
+    .q-hint {
+      font-size: 13px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin: 8px 0 14px;
+      line-height: 1.45;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .options-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 560px) {
+      .options-grid.two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text);
+      background: #ffffff;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .option-label:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .option-label input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #94a3b8;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .option-label input[type="radio"]:checked {
+      border-color: var(--gsk-orange);
+      background: var(--gsk-orange);
+      box-shadow: inset 0 0 0 3.5px #ffffff;
+    }
+
+    .option-label:has(input[type="radio"]:checked) {
+      border-color: var(--gsk-orange);
+      background: var(--gsk-orange-soft);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--gsk-orange);
+      box-shadow: 0 0 0 3px rgba(243, 102, 51, 0.15);
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .question-card.invalid .error-msg {
+      display: block;
+    }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .btn-submit {
+      background: var(--gsk-orange);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 32px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(243, 102, 51, 0.3);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--gsk-orange-dark);
+    }
+
+    .btn-submit:active {
+      transform: translateY(1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+
+    .btn-clear:hover {
+      color: var(--text);
+    }
+
+    .success-card {
+      display: none;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 40px 28px;
+      text-align: center;
+      border-top: 6px solid var(--teal);
+      box-shadow: 0 8px 28px rgba(15, 44, 89, 0.08);
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #e6f6f4;
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .success-card h2 {
+      font-size: 22px;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .success-card p {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .ref-badge {
+      display: inline-block;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    .success-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      color: var(--navy);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--navy);
+    }
+
+    #formAlert {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="/dashboard" class="nav-pill" target="_blank">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+        LED Screen Output
+      </a>
+      <a href="/admin" class="nav-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 20V10" />
+          <path d="M18 20V4" />
+          <path d="M6 20v-4" />
+        </svg>
+        Admin &amp; Analytics
+      </a>
+    </nav>
+
+    <div class="header-card">
+      <div class="brand-row">
+        <div class="udaan-logo">
+          <svg width="42" height="34" viewBox="0 0 48 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 27C14 27 24 19 37 5C31 15 26 22 17 28C28 26 37 20 44 12C38 22 27 31 11 32C7 32 4 30 4 27Z" fill="#F36633"/>
+            <path d="M13 18C20 16 26 11 32 4C27 12 22 17 15 20L13 18Z" fill="#007A78"/>
+          </svg>
+          <div class="udaan-text">
+            <span class="udaan-title">Udaan</span>
+            <span class="udaan-sub">SIMPLIFICATION</span>
+          </div>
+        </div>
+        <div class="gsk-logo">GSK</div>
+      </div>
+      <h1>Udaan Simplification Survey</h1>
+      <p>Share your feedback on the Udaan simplification initiatives at GSK India. Your response updates the live team completion dashboard immediately.</p>
+    </div>
+
+    <div id="formAlert"></div>
+
+    <form id="udaanForm" novalidate>
+      <!-- Q1 -->
+      <div class="question-card" data-field="team">
+        <div class="q-title">
+          <span class="q-num">1.</span> Team Name <span class="required-star">*</span>
+        </div>
+        <div class="options-grid two-col">
+          <label class="option-label">
+            <input type="radio" name="team" value="General Medicine" />
+            <span>General Medicine</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="team" value="Zeta" />
+            <span>Zeta</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="team" value="Titanium" />
+            <span>Titanium</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="team" value="Olympus" />
+            <span>Olympus</span>
+          </label>
+        </div>
+        <div class="error-msg">Please select your team.</div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question-card" data-field="awareness">
+        <div class="q-title">
+          <span class="q-num">2.</span> Are you aware of Udaan, the simplification initiative at GSK India? <span class="required-star">*</span>
+        </div>
+        <div class="options-grid">
+          <label class="option-label">
+            <input type="radio" name="awareness" value="Fully aware" />
+            <span>Fully aware</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="awareness" value="Somewhat aware" />
+            <span>Somewhat aware</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="awareness" value="Not aware" />
+            <span>Not aware</span>
+          </label>
+        </div>
+        <div class="error-msg">Please select an option.</div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question-card" data-field="initiativesUsed">
+        <div class="q-title">
+          <span class="q-num">3.</span> How many of Udaan initiatives have you personally used or experienced? <span class="required-star">*</span>
+        </div>
+        <div class="q-hint">
+          Initiatives: Reducing HCP Onboarding, ABM Dashboards, COI/CTD/Rate Contract Hard Copies, Protecting Field Time
+        </div>
+        <div class="options-grid">
+          <label class="option-label">
+            <input type="radio" name="initiativesUsed" value="All" />
+            <span>All</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="initiativesUsed" value="Some" />
+            <span>Some</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="initiativesUsed" value="None" />
+            <span>None</span>
+          </label>
+        </div>
+        <div class="error-msg">Please select an option.</div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question-card" data-field="impact">
+        <div class="q-title">
+          <span class="q-num">4.</span> To what extent have these initiatives simplified your day-to-day work? <span class="required-star">*</span>
+        </div>
+        <div class="options-grid">
+          <label class="option-label">
+            <input type="radio" name="impact" value="Significant improvement" />
+            <span>Significant improvement</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="impact" value="Moderate improvement" />
+            <span>Moderate improvement</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="impact" value="No change" />
+            <span>No change</span>
+          </label>
+        </div>
+        <div class="error-msg">Please select an option.</div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question-card" data-field="improvement">
+        <div class="q-title">
+          <span class="q-num">5.</span> What is one additional improvement that would make these initiatives even more impactful in your day-to-day work?
+        </div>
+        <textarea
+          name="improvement"
+          id="improvementInput"
+          placeholder="Type your suggestion here (open ended)..."
+        ></textarea>
+      </div>
+
+      <div class="submit-row">
+        <button type="button" class="btn-clear" id="clearBtn">Clear form</button>
+        <button type="submit" class="btn-submit" id="submitBtn">Submit Response</button>
+      </div>
+    </form>
+
+    <div class="success-card" id="successCard">
+      <div class="success-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <h2>Thank you for your response!</h2>
+      <p>Your feedback has been recorded in the live Excel sheet and the LED dashboard has been updated.</p>
+      <div class="ref-badge" id="refBadge">Reference: UDN-0001</div>
+      <div class="success-actions">
+        <button type="button" class="btn-submit" id="anotherBtn">Submit Another Response</button>
+        <a href="/dashboard" class="btn-secondary" target="_blank">View Live LED Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('udaanForm');
+    const successCard = document.getElementById('successCard');
+    const formAlert = document.getElementById('formAlert');
+    const submitBtn = document.getElementById('submitBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const anotherBtn = document.getElementById('anotherBtn');
+    const refBadge = document.getElementById('refBadge');
+
+    const requiredFields = ['team', 'awareness', 'initiativesUsed', 'impact'];
+
+    requiredFields.forEach((field) => {
+      form.querySelectorAll(`input[name="${field}"]`).forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const card = form.querySelector(`.question-card[data-field="${field}"]`);
+          card.classList.remove('invalid');
+          formAlert.style.display = 'none';
+        });
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      form.reset();
+      form.querySelectorAll('.question-card').forEach((c) => c.classList.remove('invalid'));
+      formAlert.style.display = 'none';
+    });
+
+    anotherBtn.addEventListener('click', () => {
+      form.reset();
+      form.style.display = 'block';
+      successCard.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formAlert.style.display = 'none';
+
+      const payload = {};
+      let firstInvalid = null;
+
+      requiredFields.forEach((field) => {
+        const checked = form.querySelector(`input[name="${field}"]:checked`);
+        const card = form.querySelector(`.question-card[data-field="${field}"]`);
+        if (!checked) {
+          card.classList.add('invalid');
+          if (!firstInvalid) firstInvalid = card;
+        } else {
+          card.classList.remove('invalid');
+          payload[field] = checked.value;
+        }
+      });
+
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      payload.improvement = document.getElementById('improvementInput').value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Submission failed');
+        }
+        refBadge.textContent = `Reference: ${data.entry.id} • Team: ${data.entry.team}`;
+        form.style.display = 'none';
+        successCard.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        formAlert.textContent = err.message;
+        formAlert.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Response';
+      }
+    });
+  </script>
+</body>
+</html>

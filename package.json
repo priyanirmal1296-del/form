@@ -1,0 +1,14 @@
+{
+  "name": "udaan-form-dashboard",
+  "version": "1.0.0",
+  "description": "GSK Udaan Simplification Web Form, Live Excel Backend, LED Screen Dashboard, and Analytics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2"
+  }
+}

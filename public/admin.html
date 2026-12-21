@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udaan Admin &amp; Analytics | GSK India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gsk-orange: #f36633;
+      --navy: #0f2c59;
+      --teal: #007a78;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 20px 64px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .title-group p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--navy);
+    }
+
+    .btn-primary {
+      background: var(--gsk-orange);
+      border-color: var(--gsk-orange);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #d95221;
+      border-color: #d95221;
+    }
+
+    .btn-danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(15, 44, 89, 0.03);
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .denom-row {
+      display: grid;
+      grid-template-columns: 1.3fr 110px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .denom-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .team-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .team-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--gsk-orange);
+    }
+
+    .denom-stat {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .denom-stat strong {
+      color: var(--navy);
+    }
+
+    .save-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    #saveMsg {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+
+    .kpi-val.orange {
+      color: var(--gsk-orange);
+    }
+
+    .metric-bar-item {
+      margin-bottom: 12px;
+    }
+
+    .metric-bar-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .metric-track {
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: #fafafa;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Udaan Admin &amp; Retained Analytics</h1>
+        <p>Configure team employee denominators, download the live Excel workbook, and review Q2–Q5 responses.</p>
+      </div>
+      <div class="actions">
+        <a href="/" class="btn">Open Web Form</a>
+        <a href="/dashboard" class="btn" target="_blank">Open LED Screen</a>
+        <a href="/api/export" class="btn btn-primary">Download Excel (.xlsx)</a>
+        <button type="button" class="btn btn-danger" id="resetBtn">Reset Responses</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Team Member Denominators</h2>
+        <p class="card-sub">Set the total number of employees in each team used to calculate Completion % = (Responses / Total) × 100.</p>
+        <form id="denomForm">
+          <div id="denomRows"></div>
+          <div class="save-row">
+            <span id="saveMsg"></span>
+            <button type="submit" class="btn btn-primary">Save Denominators</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Live Summary</h2>
+        <p class="card-sub">Synchronized in real time with <code>data/udaan_responses.xlsx</code></p>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Overall Completion</div>
+            <div class="kpi-val orange" id="kpiOverall">0.0%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Total Responses</div>
+            <div class="kpi-val" id="kpiResponses">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Total Employees</div>
+            <div class="kpi-val" id="kpiMembers">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Last Updated</div>
+            <div class="kpi-val" id="kpiUpdated" style="font-size: 16px; margin-top: 10px;">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h2>Q2: Awareness of Udaan</h2>
+        <p class="card-sub">GSK India simplification awareness</p>
+        <div id="awarenessBars"></div>
+      </div>
+      <div class="card">
+        <h2>Q3: Initiatives Used</h2>
+        <p class="card-sub">Personal usage / experience</p>
+        <div id="initiativesBars"></div>
+      </div>
+      <div class="card">
+        <h2>Q4: Day-to-Day Impact</h2>
+        <p class="card-sub">Extent of work simplification</p>
+        <div id="impactBars"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Submitted Questionnaire Responses (Latest 50)</h2>
+      <p class="card-sub">Retained for further analysis, including Q5 open-ended improvement suggestions.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Submitted</th>
+              <th>Q1: Team</th>
+              <th>Q2: Awareness</th>
+              <th>Q3: Initiatives</th>
+              <th>Q4: Impact</th>
+              <th>Q5: Additional Improvement</th>
+            </tr>
+          </thead>
+          <tbody id="responsesBody">
+            <tr><td colspan="7" class="empty-row">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const denomRowsEl = document.getElementById('denomRows');
+    const denomForm = document.getElementById('denomForm');
+    const saveMsg = document.getElementById('saveMsg');
+    const resetBtn = document.getElementById('resetBtn');
+    let inputsInitialized = false;
+
+    function renderBreakdown(containerId, counts, total) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      Object.entries(counts).forEach(([label, count]) => {
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const item = document.createElement('div');
+        item.className = 'metric-bar-item';
+        item.innerHTML = `
+          <div class="metric-head">
+            <span>${label}</span>
+            <span>${count} (${pct}%)</span>
+          </div>
+          <div class="metric-track">
+            <div class="metric-fill" style="width: ${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('kpiOverall').textContent = `${data.overallPercentage.toFixed(1)}%`;
+      document.getElementById('kpiResponses').textContent = data.totalResponses;
+      document.getElementById('kpiMembers').textContent = data.totalMembers;
+      document.getElementById('kpiUpdated').textContent = new Date(data.updatedAt).toLocaleTimeString();
+
+      if (!inputsInitialized) {
+        denomRowsEl.innerHTML = '';
+        data.teams.forEach((team) => {
+          const row = document.createElement('div');
+          row.className = 'denom-row';
+          row.innerHTML = `
+            <div class="team-badge">
+              <span class="team-dot" style="background:${team.color}"></span>
+              <span>${team.label}</span>
+            </div>
+            <input type="number" min="0" step="1" name="denom_${team.id}" value="${team.totalMembers}" />
+            <div class="denom-stat" data-stat="${team.id}">
+              <strong>${team.responses}</strong> / ${team.totalMembers} (${team.percentage.toFixed(1)}%)
+            </div>
+          `;
+          denomRowsEl.appendChild(row);
+        });
+        inputsInitialized = true;
+      } else {
+        data.teams.forEach((team) => {
+          const stat = denomRowsEl.querySelector(`[data-stat="${team.id}"]`);
+          if (stat) {
+            stat.innerHTML = `<strong>${team.responses}</strong> / ${team.totalMembers} (${team.percentage.toFixed(1)}%)`;
+          }
+        });
+      }
+
+      renderBreakdown('awarenessBars', data.analytics.awareness, data.totalResponses);
+      renderBreakdown('initiativesBars', data.analytics.initiativesUsed, data.totalResponses);
+      renderBreakdown('impactBars', data.analytics.impact, data.totalResponses);
+
+      const tbody = document.getElementById('responsesBody');
+      const rows = data.analytics.recentResponses || [];
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No responses submitted yet.</td></tr>';
+      } else {
+        tbody.innerHTML = rows
+          .map((r) => {
+            const time = r.timestamp ? new Date(r.timestamp).toLocaleString() : '—';
+            return `
+              <tr>
+                <td><strong>${escapeHtml(r.id)}</strong></td>
+                <td style="white-space:nowrap;color:#64748b;">${escapeHtml(time)}</td>
+                <td>${escapeHtml(r.team)}</td>
+                <td>${escapeHtml(r.awareness)}</td>
+                <td>${escapeHtml(r.initiativesUsed)}</td>
+                <td>${escapeHtml(r.impact)}</td>
+                <td>${r.improvement ? escapeHtml(r.improvement) : '<span style="color:#94a3b8">—</span>'}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    denomForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      saveMsg.textContent = '';
+      const denominators = {};
+      denomForm.querySelectorAll('input[type="number"]').forEach((input) => {
+        const teamId = input.name.replace('denom_', '');
+        denominators[teamId] = Number(input.value);
+      });
+
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ denominators }),
+      });
+
+      if (res.ok) {
+        saveMsg.textContent = 'Saved & LED dashboard updated!';
+        setTimeout(() => (saveMsg.textContent = ''), 3000);
+      } else {
+        saveMsg.textContent = 'Failed to save.';
+      }
+    });
+
+    resetBtn.addEventListener('click', async () => {
+      if (!confirm('Are you sure you want to clear all submitted responses in the Excel sheet?')) {
+        return;
+      }
+      const res = await fetch('/api/reset', { method: 'POST' });
+      if (res.ok) {
+        saveMsg.textContent = 'All responses cleared.';
+        setTimeout(() => (saveMsg.textContent = ''), 3000);
+      }
+    });
+
+    const evtSource = new EventSource('/api/events');
+    evtSource.onmessage = (event) => {
+      try {
+        renderDashboard(JSON.parse(event.data));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+  </script>
+</body>
+</html>

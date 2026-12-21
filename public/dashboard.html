@@ -558,12 +558,16 @@
       }
     });
 
-    // Initial fetch + SSE
-    fetch('/api/stats')
-      .then((r) => r.json())
-      .then(renderStats)
-      .catch(console.error);
+    // Initial fetch + SSE + polling fallback for serverless environments
+    function fetchStats() {
+      fetch('/api/stats')
+        .then((r) => r.json())
+        .then(renderStats)
+        .catch(console.error);
+    }
 
+    fetchStats();
+    setInterval(fetchStats, 3000);
     connectSSE();
   </script>
 </body>

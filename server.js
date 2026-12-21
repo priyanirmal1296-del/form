@@ -6,7 +6,8 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const DATA_DIR = path.join(__dirname, 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? '/tmp/udaan-data' : path.join(__dirname, 'data');
 const EXCEL_PATH = path.join(DATA_DIR, 'udaan_responses.xlsx');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 
@@ -465,29 +466,32 @@ function startExcelWatcher() {
   });
 }
 
-(async () => {
-  await withExcelLock(async () => {
-    const config = loadConfig();
-    const workbook = await ensureWorkbook();
-    const sheet = workbook.getWorksheet('Responses');
-    const responses = [];
-    if (sheet) {
-      sheet.eachRow((row, rowNumber) => {
-        if (rowNumber === 1) return;
-        const rowTeam = String(row.getCell(3).value || '').trim();
-        if (rowTeam) responses.push({ team: rowTeam });
-      });
-    }
-    updateSummarySheet(workbook, responses, config);
-    await writeWorkbookSafely(workbook);
-  });
+const initPromise = withExcelLock(async () => {
+  const config = loadConfig();
+  const workbook = await ensureWorkbook();
+  const sheet = workbook.getWorksheet('Responses');
+  const responses = [];
+  if (sheet) {
+    sheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const rowTeam = String(row.getCell(3).value || '').trim();
+      if (rowTeam) responses.push({ team: rowTeam });
+    });
+  }
+  updateSummarySheet(workbook, responses, config);
+  await writeWorkbookSafely(workbook);
+});
 
-  startExcelWatcher();
-
-  app.listen(PORT, () => {
-    console.log(`Udaan Form & Dashboard server running at http://localhost:${PORT}`);
-    console.log(`  Web Form:      http://localhost:${PORT}/`);
-    console.log(`  LED Dashboard: http://localhost:${PORT}/dashboard`);
-    console.log(`  Admin & Data:  http://localhost:${PORT}/admin`);
+if (require.main === module) {
+  initPromise.then(() => {
+    startExcelWatcher();
+    app.listen(PORT, () => {
+      console.log(`Udaan Form & Dashboard server running at http://localhost:${PORT}`);
+      console.log(`  Web Form:      http://localhost:${PORT}/`);
+      console.log(`  LED Dashboard: http://localhost:${PORT}/dashboard`);
+      console.log(`  Admin & Data:  http://localhost:${PORT}/admin`);
+    });
   });
-})();
+}
+
+module.exports = app;

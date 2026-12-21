@@ -374,6 +374,28 @@
       font-size: 14px;
       margin-bottom: 16px;
     }
+
+    .fullscreen-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 20px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .fullscreen-btn:hover {
+      color: var(--gsk-orange);
+      border-color: var(--gsk-orange);
+    }
   </style>
 </head>
 <body>
@@ -528,6 +550,8 @@
     </div>
   </div>
 
+  <button class="fullscreen-btn" id="fullscreenBtn" type="button">Fullscreen</button>
+
   <script>
     const form = document.getElementById('udaanForm');
     const successCard = document.getElementById('successCard');
@@ -536,6 +560,19 @@
     const clearBtn = document.getElementById('clearBtn');
     const anotherBtn = document.getElementById('anotherBtn');
     const refBadge = document.getElementById('refBadge');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      fullscreenBtn.textContent = document.fullscreenElement ? 'Exit Fullscreen' : 'Fullscreen';
+    });
 
     const requiredFields = ['team', 'awareness', 'initiativesUsed', 'impact'];
 
